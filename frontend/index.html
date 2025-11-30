@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathing Buddy - Guided Breathing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Breathing Buddy">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/logo.svg">
+</head>
+<body>
+    <!-- Particles Canvas -->
+    <canvas id="particlesCanvas"></canvas>
+
+    <!-- Top Right Controls -->
+    <div class="top-controls">
+        <button class="top-btn" id="quickMuteBtn" title="Toggle Sound">🔊</button>
+        <button class="top-btn" id="fullscreenBtn" title="Fullscreen (F)">⤢</button>
+        <button class="top-btn" id="settingsBtn" title="Settings">⚙️</button>
+        <button class="top-btn" id="themeBtn" title="Theme">🎨</button>
+        <button class="top-btn" id="dashboardBtn" title="Dashboard">📊</button>
+    </div>
+
+    <!-- Dashboard Overlay -->
+    <div class="dashboard-overlay" id="dashboardOverlay">
+        <div class="dashboard-content">
+            <div class="dashboard-logo">
+                <h1><span class="highlight">Breathing Buddy</span></h1>
+                <p class="dashboard-tagline">Take control of your moment</p>
+            </div>
+            <div class="dashboard-stats">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="dashTotalSessions">0</div>
+                        <div class="stat-text">Total Sessions</div>
+                    </div>
+                </div>
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="dashTotalMinutes">0</div>
+                        <div class="stat-text">Minutes Practiced</div>
+                    </div>
+                </div>
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="dashCurrentStreak">0</div>
+                        <div class="stat-text">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+            <button class="control-btn dashboard-close" id="closeDashboard">Continue</button>
+        </div>
+    </div>
+
+    <!-- Logo Header -->
+    <header class="main-header">
+        <img src="/logo.svg" alt="Breathing Buddy" class="app-logo">
+        <h1><span class="highlight">Breathing Buddy</span></h1>
+        <button class="info-btn" id="infoBtn" title="About">ℹ️</button>
+    </header>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="breathing-circle" id="breathingCircle">
+                <canvas id="breathingCanvas"></canvas>
+                <div class="inner-circle">
+                    <span class="instruction" id="instruction">READY</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" id="toggleBtn">Start</button>
+            </div>
+        </div>
+        
+        <div class="technique-label" id="techniqueLabel"></div>
+
+        <div class="techniques">
+            <div class="technique-grid">
+                <button class="technique-card active" data-technique="calm">
+                    <div class="technique-header">
+                        <h3>4-7-8 Calm</h3>
+                        <span class="energy-badge low">😌</span>
+                    </div>
+                    <p>Reduce anxiety & sleep better</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="box">
+                    <div class="technique-header">
+                        <h3>Box Breathing</h3>
+                        <span class="energy-badge medium">🎯</span>
+                    </div>
+                    <p>Focus & mental clarity</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="energize">
+                    <div class="technique-header">
+                        <h3>Energize</h3>
+                        <span class="energy-badge high">⚡</span>
+                    </div>
+                    <p>Boost energy & alertness</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="coherence">
+                    <div class="technique-header">
+                        <h3>Heart Coherence</h3>
+                        <span class="energy-badge medium">💚</span>
+                    </div>
+                    <p>Balance & emotional stability</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="wim">
+                    <div class="technique-header">
+                        <h3>Wim Hof</h3>
+                        <span class="energy-badge high">🔥</span>
+                    </div>
+                    <p>Strengthen immune system</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="triangle">
+                    <div class="technique-header">
+                        <h3>Triangle</h3>
+                        <span class="energy-badge low">🌊</span>
+                    </div>
+                    <p>Quick stress relief</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="relax">
+                    <div class="technique-header">
+                        <h3>4-4-4 Relax</h3>
+                        <span class="energy-badge low">🧘</span>
+                    </div>
+                    <p>Deep relaxation & meditation</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+                <button class="technique-card" data-technique="performance">
+                    <div class="technique-header">
+                        <h3>Performance</h3>
+                        <span class="energy-badge high">🎯</span>
+                    </div>
+                    <p>Pre-competition activation</p>
+                    <div class="energy-bars">
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar filled"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Modal -->
+    <div class="modal active" id="onboardingModal">
+        <div class="modal-content onboarding">
+            <div class="modal-header">
+                <h2>Welcome to <span class="highlight">Breathing Buddy</span></h2>
+            </div>
+            <div class="modal-body">
+                <div class="onboarding-step active" data-step="1">
+                    <div class="onboarding-icon">🌬️</div>
+                    <h3>Discover Your Breath</h3>
+                    <p>Guided breathing exercises for every moment - calm anxiety, boost focus, or energize your day.</p>
+                    <button class="control-btn" onclick="nextOnboardingStep()">Next</button>
+                </div>
+                <div class="onboarding-step" data-step="2">
+                    <div class="onboarding-icon">🎯</div>
+                    <h3>Choose Your Goal</h3>
+                    <p>Select from 7 scientifically-backed techniques. Each designed for specific benefits.</p>
+                    <button class="control-btn" onclick="nextOnboardingStep()">Next</button>
+                </div>
+                <div class="onboarding-step" data-step="3">
+                    <div class="onboarding-icon">📊</div>
+                    <h3>Track Your Progress</h3>
+                    <p>Build daily streaks, monitor your practice, and watch your mindfulness grow.</p>
+                    <button class="control-btn" onclick="startApp()">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Chart Modal -->
+    <div class="modal" id="chartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Progress</h2>
+                <button class="close-btn" id="closeChart">&times;</button>
+            </div>
+            <div class="modal-body">
+                <canvas id="progressChart"></canvas>
+                <div class="chart-stats">
+                    <div class="chart-stat">
+                        <span class="label">Total Time</span>
+                        <span class="value" id="chartTotalTime">0 min</span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="label">Avg Session</span>
+                        <span class="value" id="chartAvgSession">0 min</span>
+                    </div>
+                    <div class="chart-stat">
+                        <span class="label">Best Streak</span>
+                        <span class="value" id="chartBestStreak">0 days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorites Modal -->
+    <div class="modal" id="favoritesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Favorite Techniques</h2>
+                <button class="close-btn" id="closeFavorites">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="favoritesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Selector Modal -->
+    <div class="modal" id="themeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Choose Theme</h2>
+                <button class="close-btn" id="closeTheme">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="theme-grid">
+                    <button class="theme-card" onclick="setTheme('theme-default')">
+                        <div class="theme-preview default"></div>
+                        <h3>Cosmic Purple</h3>
+                        <p>Default theme</p>
+                    </button>
+                    <button class="theme-card" onclick="setTheme('theme-ocean')">
+                        <div class="theme-preview ocean"></div>
+                        <h3>Ocean Blue</h3>
+                        <p>Calm waters</p>
+                    </button>
+                    <button class="theme-card" onclick="setTheme('theme-forest')">
+                        <div class="theme-preview forest"></div>
+                        <h3>Forest Green</h3>
+                        <p>Natural zen</p>
+                    </button>
+                    <button class="theme-card" onclick="setTheme('theme-sunset')">
+                        <div class="theme-preview sunset"></div>
+                        <h3>Sunset Orange</h3>
+                        <p>Warm energy</p>
+                    </button>
+                    <button class="theme-card" onclick="setTheme('theme-midnight')">
+                        <div class="theme-preview midnight"></div>
+                        <h3>Midnight</h3>
+                        <p>Deep focus</p>
+                    </button>
+                    <button class="theme-card" onclick="setTheme('theme-rose')">
+                        <div class="theme-preview rose"></div>
+                        <h3>Rose Gold</h3>
+                        <p>Elegant calm</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal" id="infoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>The Perfect Habit</h2>
+                <button class="close-btn" id="closeInfo">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="info-section">
+                    <div class="info-icon">⚡</div>
+                    <div>
+                        <h3>Takes 2 Minutes</h3>
+                        <p>Start with just one cycle. The barrier is so low, you'll never skip it.</p>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <div class="info-icon">📍</div>
+                    <div>
+                        <h3>Works Anywhere</h3>
+                        <p>No equipment. No special space. Your breath is the only tool you need.</p>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <div class="info-icon">🔄</div>
+                    <div>
+                        <h3>Instant Feedback</h3>
+                        <p>Feel the shift immediately. You know it's working within seconds.</p>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <div class="info-icon">📈</div>
+                    <div>
+                        <h3>Builds Momentum</h3>
+                        <p>Track streaks, unlock achievements. Small daily wins compound into lasting change.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Timing Modal -->
+    <div class="modal" id="customModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Custom Breathing</h2>
+                <button class="close-btn" id="closeCustom">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <h3>Set Your Timing (seconds)</h3>
+                    <div class="custom-timing">
+                        <div>
+                            <label for="customInhale">Inhale</label>
+                            <input type="number" id="customInhale" min="1" max="20" value="4">
+                        </div>
+                        <div>
+                            <label for="customHold">Hold</label>
+                            <input type="number" id="customHold" min="0" max="20" value="4">
+                        </div>
+                        <div>
+                            <label for="customExhale">Exhale</label>
+                            <input type="number" id="customExhale" min="1" max="20" value="4">
+                        </div>
+                    </div>
+                    <button class="control-btn" id="applyCustom">Apply & Start</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="audioToggle" checked>
+                        Audio Cues
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="hapticToggle" checked>
+                        Haptic Feedback
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label for="backgroundSound">Background Sound</label>
+                    <select id="backgroundSound">
+                        <option value="none">None</option>
+                        <option value="rain">Rain</option>
+                        <option value="ocean">Ocean Waves</option>
+                        <option value="forest">Forest</option>
+                        <option value="whitenoise">White Noise</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label for="volumeControl">Volume</label>
+                    <input type="range" id="volumeControl" min="0" max="100" value="50">
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker error:', err));
+        }
+    </script>
+</body>
+</html>
